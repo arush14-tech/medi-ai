@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+```
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>MEDI AI | Medical Issue</title>
+
+<link rel="stylesheet" href="style.css">
+
+<style>
+
+    .result-box {
+        margin-top: 25px;
+        padding: 20px;
+        background: #111;
+        border: 1px solid #00d4ff;
+        border-radius: 15px;
+        color: white;
+        line-height: 1.7;
+        white-space: pre-wrap;
+        display: none;
+    }
+
+    .btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+</style>
+```
+
+</head>
+
+<body>
+
+<!-- ================= NAVIGATION ================= -->
+
+<nav>
+
+```
+<div class="logo">
+    🧠⚕️ MEDI AI
+</div>
+
+<ul>
+
+    <li>
+        <a href="dashboard.html">
+            Dashboard
+        </a>
+    </li>
+
+    <li>
+        <a href="ai-chat.html">
+            AI Assistant
+        </a>
+    </li>
+
+    <li>
+        <a href="about.html">
+            About
+        </a>
+    </li>
+
+</ul>
+```
+
+</nav>
+
+<!-- ================= MAIN CONTENT ================= -->
+
+<div class="container">
+
+```
+<div class="card">
+
+    <h1>
+        🤒 Medical Issue Analysis
+    </h1>
+
+    <p style="margin-top:15px;">
+        Describe your symptoms and MEDI AI will provide
+        general educational guidance.
+    </p>
+
+
+    <!-- AGE -->
+
+    <input
+        type="number"
+        id="age"
+        placeholder="Age"
+        min="1"
+        max="120"
+    >
+
+
+    <!-- DURATION -->
+
+    <input
+        type="text"
+        id="duration"
+        placeholder="How long have you had these symptoms?"
+    >
+
+
+    <!-- SYMPTOMS -->
+
+    <textarea
+        id="symptoms"
+        placeholder="Describe your symptoms in detail..."
+        rows="6"
+    ></textarea>
+
+
+    <!-- MEDICAL HISTORY -->
+
+    <textarea
+        id="medicalHistory"
+        placeholder="Relevant medical history, medicines or allergies (optional)"
+        rows="4"
+    ></textarea>
+
+
+    <!-- BUTTON -->
+
+    <button
+        class="btn"
+        id="issueButton"
+        onclick="analyseIssue()"
+    >
+        🤖 Analyse My Symptoms
+    </button>
+
+
+    <!-- RESULT -->
+
+    <div
+        id="result"
+        class="result-box"
+    ></div>
+
+</div>
+```
+
+</div>
+
+<!-- ================= FOOTER ================= -->
+
+<footer>
+
+```
+© 2026 MEDI AI |
+Founder: <b>Arush Kashyap</b>
+```
+
+</footer>
+
+<!-- ================= MEDI AI JAVASCRIPT ================= -->
+
+<script>
+
+async function analyseIssue() {
+
+    const age =
+        document.getElementById("age").value.trim();
+
+    const duration =
+        document.getElementById("duration").value.trim();
+
+    const symptoms =
+        document.getElementById("symptoms").value.trim();
+
+    const history =
+        document.getElementById("medicalHistory").value.trim();
+
+    const result =
+        document.getElementById("result");
+
+    const button =
+        document.getElementById("issueButton");
+
+
+    /* ================= CHECK SYMPTOMS ================= */
+
+    if (symptoms === "") {
+
+        result.style.display = "block";
+
+        result.textContent =
+            "⚠️ Please describe your symptoms first.";
+
+        return;
+
+    }
+
+
+    /* ================= CREATE MESSAGE ================= */
+
+    const message =
+        "NORMAL MEDICAL ISSUE\n\n" +
+
+        "Age:\n" +
+        (age || "Not provided") +
+        "\n\n" +
+
+        "Duration:\n" +
+        (duration || "Not provided") +
+        "\n\n" +
+
+        "Symptoms:\n" +
+        symptoms +
+        "\n\n" +
+
+        "Medical History / Medicines / Allergies:\n" +
+        (history || "Not provided") +
+        "\n\n" +
+
+        "Please provide:\n" +
+
+        "1. A simple explanation of the symptoms.\n" +
+
+        "2. Common possible causes.\n" +
+
+        "3. Safe general self-care measures.\n" +
+
+        "4. Warning signs that require medical attention.\n" +
+
+        "5. When the person should consult a doctor.\n\n" +
+
+        "Do not provide a definitive diagnosis.\n" +
+
+        "Do not prescribe medicines.\n" +
+
+        "Clearly state that this is educational information.";
+
+
+    /* ================= SHOW LOADING ================= */
+
+    result.style.display = "block";
+
+    result.textContent =
+        "🤖 MEDI AI is analysing your symptoms...\n\n" +
+        "Please wait.";
+
+
+    button.disabled = true;
+
+    button.textContent =
+        "⏳ Analysing...";
+
+
+    /* ================= SEND TO SERVER ================= */
+
+    try {
+
+        const response =
+            await fetch(
+                "http://localhost:3000/normal",
+                {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        message: message
+                    })
+                }
+            );
+
+
+        /* ================= READ SERVER RESPONSE ================= */
+
+        const data =
+            await response.json();
+
+
+        /* ================= SERVER ERROR ================= */
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.reply ||
+                "MEDI AI server error."
+            );
+
+        }
+
+
+        /* ================= DISPLAY AI RESPONSE ================= */
+
+        result.textContent =
+            data.reply ||
+            "No response received from MEDI AI.";
+
+    }
+
+
+    catch (error) {
+
+        console.error(
+            "MEDI AI ERROR:",
+            error
+        );
+
+        result.textContent =
+            "❌ Unable to connect to MEDI AI.\n\n" +
+
+            "Please make sure server.js is running.\n\n" +
+
+            "Server address:\n" +
+
+            "http://localhost:3000";
+
+    }
+
+
+    finally {
+
+        button.disabled = false;
+
+        button.textContent =
+            "🤖 Analyse My Symptoms";
+
+    }
+
+}
+
+</script>
+
+</body>
+
+</html>

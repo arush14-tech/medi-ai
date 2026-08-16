@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>MEDI AI Dashboard</title>
+
+<link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+<nav>
+
+<div class="logo">
+
+🧠⚕️ MEDI AI
+
+</div>
+
+<ul>
+
+<li><a href="dashboard.html">Dashboard</a></li>
+<li><a href="ai-chat.html">AI Chat</a></li>
+<li><a href="about.html">About</a></li>
+<li><a href="#" onclick="logout()">Logout</a></li>
+
+</ul>
+
+</nav>
+
+<div class="container">
+
+<div class="card">
+
+<h1>
+
+Welcome,
+
+<span id="username"></span>
+
+👋
+
+</h1>
+
+<p>
+
+Your AI Healthcare Dashboard
+
+</p>
+
+</div>
+
+<div class="dashboard-grid">
+
+<div class="dashboard-card">
+
+<h2>🩺 Normal Health Checkup</h2>
+
+<p>
+
+Analyse BMI, Blood Pressure,
+Blood Sugar and receive
+AI recommendations.
+
+</p>
+
+<a href="normal-checkup.html" class="btn">
+
+Open
+
+</a>
+
+</div>
+
+<div class="dashboard-card">
+
+<h2>🤒 Medical Issue Analysis</h2>
+
+<p>
+
+Describe your symptoms and
+receive AI health guidance.
+
+</p>
+
+<a href="normal-issue.html" class="btn">
+
+Open
+
+</a>
+
+</div>
+
+<div class="dashboard-card">
+
+<h2>🚨 Emergency Assistant</h2>
+
+<p>
+
+Immediate AI guidance for
+serious medical situations.
+
+</p>
+
+<a href="serious-issue.html" class="btn">
+
+Open
+
+</a>
+
+</div>
+
+<div class="dashboard-card">
+
+<h2>🤖 AI Medical Assistant</h2>
+
+<p>
+
+Ask unlimited health questions
+using GPT-5.
+
+</p>
+
+<a href="ai-chat.html" class="btn">
+
+Chat Now
+
+</a>
+
+</div>
+
+<div class="dashboard-card">
+
+<h2>📊 Health Summary</h2>
+
+<p>
+
+View all your AI-generated
+health analyses in one place.
+
+</p>
+
+<a href="#" class="btn">
+
+Coming Soon
+
+</a>
+
+</div>
+
+<div class="dashboard-card">
+
+<h2>💊 Medicine Guide</h2>
+
+<p>
+
+Learn medicine uses,
+side effects and precautions.
+
+</p>
+
+<a href="#" class="btn">
+
+Coming Soon
+
+</a>
+
+</div>
+
+<div class="dashboard-card">
+
+<h2>🧪 Medical Reports</h2>
+
+<p>
+
+Upload blood reports,
+X-rays and prescriptions.
+
+</p>
+
+<a href="#" class="btn">
+
+Coming Soon
+
+</a>
+
+</div>
+
+<div class="dashboard-card">
+
+<h2>❤️ Daily Health Tips</h2>
+
+<p id="tip">
+
+Drink enough water and
+walk at least 30 minutes daily.
+
+</p>
+
+</div>
+
+</div>
+
+</div>
+
+<footer>
+
+© 2026 MEDI AI
+
+Founder:
+<b>Arush Kashyap</b>
+
+</footer>
+
+<script>
+
+const name = localStorage.getItem("mediName");
+
+if(name){
+
+document.getElementById("username").innerHTML=name;
+
+}
+else{
+
+document.getElementById("username").innerHTML="Guest";
+
+}
+
+function logout(){
+
+localStorage.clear();
+
+window.location.href="login.html";
+
+}
+
+</script>
+
+</body>
+
+</html>

@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>MEDI AI | Emergency Assistant</title>
+
+<link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+<nav>
+
+    <div class="logo">
+        🧠⚕️ MEDI AI
+    </div>
+
+    <ul>
+        <li><a href="dashboard.html">Dashboard</a></li>
+        <li><a href="ai-chat.html">AI Assistant</a></li>
+        <li><a href="about.html">About</a></li>
+    </ul>
+
+</nav>
+
+
+<div class="container">
+
+    <div class="card">
+
+        <h1>🚨 Emergency Assistant</h1>
+
+        <div class="warning">
+
+            <strong>Important:</strong>
+
+            If someone is unconscious, has severe
+            breathing difficulty, severe chest pain,
+            uncontrolled bleeding, seizure or another
+            immediately dangerous condition, seek
+            emergency medical care immediately.
+
+            Do not wait for an AI response.
+
+        </div>
+
+
+        <p>
+            Describe the situation below. MEDI AI will
+            help identify warning signs and explain
+            appropriate next steps.
+        </p>
+
+
+        <textarea
+            id="situation"
+            placeholder="Describe what is happening right now..."
+            style="min-height:200px;"
+        ></textarea>
+
+
+        <button
+            class="btn"
+            id="emergencyButton"
+            onclick="analyseEmergency()"
+        >
+
+            🚨 Assess Situation
+
+        </button>
+
+
+        <div
+            id="result"
+            class="result-box"
+            style="display:none;"
+        ></div>
+
+    </div>
+
+</div>
+
+
+<footer>
+
+    © 2026 MEDI AI |
+    Founder: <b>Arush Kashyap</b>
+
+</footer>
+
+
+<script>
+
+async function analyseEmergency() {
+
+    const situation =
+        document.getElementById("situation").value;
+
+
+    const result =
+        document.getElementById("result");
+
+    const button =
+        document.getElementById("emergencyButton");
+
+
+    if (situation.trim() === "") {
+
+        result.style.display = "block";
+
+        result.textContent =
+            "Please describe the situation.";
+
+        return;
+
+    }
+
+
+    const message = `
+POTENTIALLY SERIOUS MEDICAL SITUATION
+
+Current situation:
+
+${situation}
+
+Assess whether the described symptoms could represent
+a medical emergency.
+
+Prioritize safety.
+
+If emergency warning signs are present, clearly tell
+the user to seek immediate professional medical care
+and not to delay for an AI response.
+
+Provide only safe, general immediate guidance.
+Do not provide a definitive diagnosis.
+`;
+
+
+    result.style.display = "block";
+
+    result.textContent =
+        "🚨 MEDI AI is assessing the situation...";
+
+
+    button.disabled = true;
+
+    button.textContent =
+        "⏳ Assessing...";
+
+
+    try {
+
+        const response =
+            await fetch(
+                "http://localhost:3000/serious",
+                {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type":
+                            "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        message: message
+                    })
+                }
+            );
+
+
+        const data =
+            await response.json();
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.reply ||
+                "Server error"
+            );
+
+        }
+
+
+        result.textContent =
+            data.reply || "No response received.";
+
+    }
+
+    catch (error) {
+
+        console.error(error);
+
+        result.textContent =
+            "❌ Unable to connect to MEDI AI.\n\n" +
+            "If this may be an emergency, do NOT wait for " +
+            "the website. Seek emergency medical care immediately.";
+
+    }
+
+    finally {
+
+        button.disabled = false;
+
+        button.textContent =
+            "🚨 Assess Situation";
+
+    }
+
+}
+
+</script>
+
+</body>
+
+</html>
