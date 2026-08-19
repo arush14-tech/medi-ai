@@ -4,13 +4,30 @@ const OpenAI = require("openai");
 
 const app = express();
 
+// =====================================================
+// MIDDLEWARE
+// =====================================================
+
 app.use(cors());
 app.use(express.json());
+
+// =====================================================
+// SERVE MEDI AI WEBSITE
+// =====================================================
+
+app.use(express.static(__dirname));
+
+app.get("/", (req, res) => {
+    res.sendFile(__dirname + "/index.html");
+});
+
+// =====================================================
+// OPENAI
+// =====================================================
 
 const client = new OpenAI({
     apiKey: process.env.OPENAI_API_KEY
 });
-
 
 // =====================================================
 // MEDI AI SYSTEM PROMPTS
@@ -125,7 +142,6 @@ Do not attempt to replace emergency medical professionals.
 `
 };
 
-
 // =====================================================
 // AI FUNCTION
 // =====================================================
@@ -144,7 +160,6 @@ async function askAI(systemPrompt, userMessage) {
 
     return response.output_text;
 }
-
 
 // =====================================================
 // GENERAL AI ASSISTANT
@@ -181,7 +196,6 @@ app.post("/chat", async (req, res) => {
     }
 });
 
-
 // =====================================================
 // NORMAL CHECKUP
 // =====================================================
@@ -216,7 +230,6 @@ app.post("/checkup", async (req, res) => {
         });
     }
 });
-
 
 // =====================================================
 // NORMAL MEDICAL ISSUE
@@ -253,7 +266,6 @@ app.post("/normal", async (req, res) => {
     }
 });
 
-
 // =====================================================
 // SERIOUS / EMERGENCY MEDICAL ISSUE
 // =====================================================
@@ -289,19 +301,32 @@ app.post("/serious", async (req, res) => {
     }
 });
 
-
 // =====================================================
 // START SERVER
 // =====================================================
 
-app.listen(3000, () => {
+const PORT = process.env.PORT || 3000;
+
+app.listen(PORT, () => {
 
     console.log("====================================");
     console.log("      MEDI AI SERVER RUNNING");
     console.log("====================================");
-    console.log("http://localhost:3000");
+    console.log(`http://localhost:${PORT}`);
     console.log("");
-    console.log("Available Endpoints:");
+    console.log("Available Pages:");
+    console.log("GET  /");
+    console.log("GET  /index.html");
+    console.log("GET  /login.html");
+    console.log("GET  /signup.html");
+    console.log("GET  /dashboard.html");
+    console.log("GET  /ai-chat.html");
+    console.log("GET  /normal-checkup.html");
+    console.log("GET  /normal-issue.html");
+    console.log("GET  /serious-issue.html");
+    console.log("GET  /about.html");
+    console.log("");
+    console.log("Available AI Endpoints:");
     console.log("POST /chat");
     console.log("POST /checkup");
     console.log("POST /normal");
