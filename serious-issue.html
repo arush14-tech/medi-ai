@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>MEDI AI | Emergency Assistant</title>
+
+<link rel="stylesheet" href="style.css">
+
+<style>
+
+.warning {
+    margin-top: 20px;
+    padding: 20px;
+    background: #2a1200;
+    border: 1px solid #ff6b00;
+    border-radius: 15px;
+    color: white;
+    line-height: 1.7;
+}
+
+.result-box {
+    margin-top: 25px;
+    padding: 20px;
+    background: #111;
+    border: 1px solid #00d4ff;
+    border-radius: 15px;
+    color: white;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    display: none;
+}
+
+.btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<nav>
+
+    <div class="logo">
+        🩺 MEDI AI
+    </div>
+
+    <ul>
+
+        <li>
+            <a href="dashboard.html">
+                Dashboard
+            </a>
+        </li>
+
+        <li>
+            <a href="ai-chat.html">
+                AI Assistant
+            </a>
+        </li>
+
+        <li>
+            <a href="normal-checkup.html">
+                Checkup
+            </a>
+        </li>
+
+        <li>
+            <a href="normal-issue.html">
+                Medical Issue
+            </a>
+        </li>
+
+        <li>
+            <a href="about.html">
+                About
+            </a>
+        </li>
+
+    </ul>
+
+</nav>
+
+
+<div class="container">
+
+    <div class="card">
+
+        <h1>
+            🚨 Emergency Assistant
+        </h1>
+
+
+        <div class="warning">
+
+            <strong>Important:</strong>
+
+            <br><br>
+
+            If someone is unconscious, has severe
+            breathing difficulty, severe chest pain,
+            uncontrolled bleeding, seizure or another
+            immediately dangerous condition, seek
+            emergency medical care immediately.
+
+            <br><br>
+
+            <strong>Do not wait for an AI response.</strong>
+
+        </div>
+
+
+        <p style="margin-top:20px;">
+            Describe the situation below. MEDI AI will
+            help identify warning signs and explain
+            appropriate next steps.
+        </p>
+
+
+        <textarea
+            id="situation"
+            placeholder="Describe what is happening right now..."
+            style="min-height:200px;"
+        ></textarea>
+
+
+        <button
+            class="btn"
+            id="emergencyButton"
+            onclick="analyseEmergency()"
+        >
+
+            🚨 Assess Situation
+
+        </button>
+
+
+        <div
+            id="result"
+            class="result-box"
+        ></div>
+
+    </div>
+
+</div>
+
+
+<footer>
+
+    © 2026 MEDI AI |
+    Founder: <b>Arush Kashyap</b>
+
+</footer>
+
+
+<script>
+
+async function analyseEmergency() {
+
+    const situation =
+        document
+            .getElementById("situation")
+            .value
+            .trim();
+
+
+    const result =
+        document.getElementById("result");
+
+    const button =
+        document.getElementById("emergencyButton");
+
+
+    // =========================
+    // CHECK INPUT
+    // =========================
+
+    if (situation === "") {
+
+        result.style.display = "block";
+
+        result.textContent =
+            "⚠️ Please describe the situation.";
+
+        return;
+
+    }
+
+
+    // =========================
+    // CREATE AI MESSAGE
+    // =========================
+
+    const message = `
+POTENTIALLY SERIOUS MEDICAL SITUATION
+
+Current situation:
+
+${situation}
+
+Assess whether the described symptoms could represent
+a medical emergency.
+
+Prioritize safety.
+
+If emergency warning signs are present, clearly tell
+the user to seek immediate professional medical care
+and not to delay for an AI response.
+
+Provide only safe, general immediate guidance.
+
+Do not provide a definitive diagnosis.
+`;
+
+
+    // =========================
+    // SHOW LOADING
+    // =========================
+
+    result.style.display = "block";
+
+    result.textContent =
+        "🚨 MEDI AI is assessing the situation...";
+
+    button.disabled = true;
+
+    button.textContent =
+        "⏳ Assessing...";
+
+
+    // =========================
+    // SEND TO MEDI AI SERVER
+    // =========================
+
+    try {
+
+        const response =
+            await fetch(
+                "/serious",
+                {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type":
+                            "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        message: message
+                    })
+                }
+            );
+
+
+        // =========================
+        // READ RESPONSE
+        // =========================
+
+        const data =
+            await response.json();
+
+
+        // =========================
+        // SERVER ERROR
+        // =========================
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.reply ||
+                "Server error"
+            );
+
+        }
+
+
+        // =========================
+        // DISPLAY RESPONSE
+        // =========================
+
+        result.textContent =
+            data.reply ||
+            "No response received.";
+
+    }
+
+
+    catch (error) {
+
+        console.error(
+            "EMERGENCY ERROR:",
+            error
+        );
+
+        result.textContent =
+            "❌ Unable to connect to MEDI AI.\n\n" +
+            "If this may be an emergency, do NOT wait " +
+            "for the website. Seek emergency medical care immediately.";
+
+    }
+
+
+    finally {
+
+        button.disabled = false;
+
+        button.textContent =
+            "🚨 Assess Situation";
+
+    }
+
+}
+
+</script>
+
+</body>
+
+</html>

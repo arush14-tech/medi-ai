@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MEDI AI - Health Assistant</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+
+    font-family:Arial, sans-serif;
+}
+
+body{
+    background:#050505;
+    color:white;
+}
+
+header{
+    background:#0d0d0d;
+    padding:20px 50px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    border-bottom:1px solid #00bfff;
+}
+
+.logo{
+    font-size:28px;
+    font-weight:bold;
+    color:#00bfff;
+}
+
+nav a{
+    color:white;
+    text-decoration:none;
+    margin-left:20px;
+}
+
+.hero{
+    height:90vh;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+    padding:20px;
+}
+
+.hero-logo{
+    font-size:80px;
+    margin-bottom:20px;
+}
+
+.hero h1{
+    font-size:55px;
+    color:#00bfff;
+}
+
+.hero p{
+    margin-top:15px;
+    max-width:700px;
+    color:#cccccc;
+}
+
+.btn{
+    margin-top:30px;
+    background:#00bfff;
+    color:black;
+    padding:15px 35px;
+    border:none;
+    border-radius:30px;
+    cursor:pointer;
+    font-size:18px;
+    font-weight:bold;
+}
+
+.section{
+    padding:70px 20px;
+    text-align:center;
+}
+
+.card{
+    background:#111;
+    border:1px solid #00bfff;
+    border-radius:15px;
+    padding:25px;
+    max-width:800px;
+    margin:auto;
+}
+
+textarea{
+    width:100%;
+    height:120px;
+    margin-top:20px;
+    background:#000;
+    color:white;
+    border:1px solid #00bfff;
+    border-radius:10px;
+    padding:10px;
+}
+
+button{
+    margin-top:15px;
+}
+
+.response{
+    margin-top:20px;
+    text-align:left;
+    background:#000;
+    padding:15px;
+    border-radius:10px;
+    border:1px solid #00bfff;
+}
+
+.disclaimer{
+    background:#330000;
+    color:#ff9999;
+    padding:20px;
+    text-align:center;
+}
+
+footer{
+    padding:20px;
+    text-align:center;
+    background:#0d0d0d;
+    border-top:1px solid #00bfff;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">⚕️ MEDI AI</div>
+
+    <nav>
+        <a href="#home">Home</a>
+        <a href="#checker">Health Check</a>
+        <a href="#about">About</a>
+    </nav>
+</header>
+
+<section class="hero" id="home">
+
+    <div class="hero-logo">🧠⚕️</div>
+
+    <h1>MEDI AI</h1>
+
+    <p>
+        Your intelligent health assistant.
+        Describe your symptoms and receive educational health information
+        and guidance.
+    </p>
+
+    <a href="#checker">
+        <button class="btn">Start Health Check</button>
+    </a>
+
+</section>
+
+<div class="disclaimer">
+    <strong>Medical Disclaimer:</strong>
+    This AI provides educational information only and is not a substitute
+    for professional medical advice, diagnosis, or treatment.
+</div>
+
+<section class="section" id="checker">
+
+    <h2>AI Symptom Checker</h2>
+
+    <br>
+
+    <div class="card">
+
+        <p>Describe your symptoms below:</p>
+
+        <textarea id="symptoms"
+        placeholder="Example: I have fever, cough and body pain for 2 days"></textarea>
+
+        <button class="btn" onclick="checkSymptoms()">
+            Analyze Symptoms
+        </button>
+
+        <div class="response" id="response">
+
+            AI analysis will appear here...
+
+        </div>
+
+    </div>
+
+</section>
+
+<section class="section" id="about">
+
+    <h2>About MEDI AI</h2>
+
+    <br>
+
+    <div class="card">
+
+        <p>
+            MEDI AI helps users organize symptom information and learn
+            general health guidance. It is designed to encourage informed
+            healthcare decisions and appropriate medical consultation.
+        </p>
+
+    </div>
+
+</section>
+
+<footer>
+
+    © 2026 MEDI AI | AI Health Assistant
+
+</footer>
+
+<script>
+
+function checkSymptoms(){
+
+let symptoms =
+document.getElementById("symptoms").value.toLowerCase();
+
+let result = "";
+
+if(symptoms.includes("fever")){
+
+result +=
+"Possible causes may include viral infections, flu, or other illnesses.<br><br>";
+
+}
+
+if(symptoms.includes("cough")){
+
+result +=
+"Persistent cough may be associated with respiratory infections or irritation.<br><br>";
+
+}
+
+if(symptoms.includes("chest pain")){
+
+result +=
+"⚠️ Chest pain can be serious. Seek immediate medical attention.<br><br>";
+
+}
+
+if(symptoms.includes("breathing")){
+
+result +=
+"⚠️ Difficulty breathing requires urgent medical evaluation.<br><br>";
+
+}
+
+if(result===""){
+
+result =
+"Please provide more details about your symptoms, duration, severity, age, and any existing medical conditions.";
+
+}
+
+result +=
+"<hr><br><b>Reminder:</b> This information is educational and not a medical diagnosis.";
+
+document.getElementById("response").innerHTML = result;
+
+}
+
+</script>
+
+</body>
+</html>

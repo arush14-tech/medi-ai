@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>MEDI AI | Normal Health Checkup</title>
+
+<link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+<nav>
+
+    <div class="logo">
+        🩺 MEDI AI
+    </div>
+
+    <ul>
+
+        <li>
+            <a href="dashboard.html">
+                Dashboard
+            </a>
+        </li>
+
+        <li>
+            <a href="ai-chat.html">
+                AI Assistant
+            </a>
+        </li>
+
+        <li>
+            <a href="normal-issue.html">
+                Medical Issue
+            </a>
+        </li>
+
+        <li>
+            <a href="serious-issue.html">
+                Emergency
+            </a>
+        </li>
+
+        <li>
+            <a href="about.html">
+                About
+            </a>
+        </li>
+
+    </ul>
+
+</nav>
+
+
+<div class="container">
+
+    <div class="card">
+
+        <h1>🩺 Normal Health Checkup</h1>
+
+        <p>
+            Enter your basic health information and MEDI AI
+            will generate an educational health summary.
+        </p>
+
+
+        <input
+            type="number"
+            id="height"
+            placeholder="Height (cm)"
+        >
+
+
+        <input
+            type="number"
+            id="weight"
+            placeholder="Weight (kg)"
+        >
+
+
+        <input
+            type="text"
+            id="bp"
+            placeholder="Blood Pressure (e.g. 120/80)"
+        >
+
+
+        <input
+            type="number"
+            id="sugar"
+            placeholder="Blood Sugar"
+        >
+
+
+        <textarea
+            id="symptoms"
+            placeholder="Any symptoms or health concerns?"
+        ></textarea>
+
+
+        <button
+            class="btn"
+            id="checkupButton"
+            onclick="generateSummary()"
+        >
+
+            🩺 Generate Health Summary
+
+        </button>
+
+
+        <div
+            id="result"
+            class="result-box"
+            style="display:none;"
+        ></div>
+
+    </div>
+
+</div>
+
+
+<footer>
+
+    © 2026 MEDI AI |
+    Founder: <b>Arush Kashyap</b>
+
+</footer>
+
+
+<script>
+
+async function generateSummary() {
+
+    const height =
+        document.getElementById("height").value;
+
+    const weight =
+        document.getElementById("weight").value;
+
+    const bp =
+        document.getElementById("bp").value;
+
+    const sugar =
+        document.getElementById("sugar").value;
+
+    const symptoms =
+        document.getElementById("symptoms").value;
+
+    const result =
+        document.getElementById("result");
+
+    const button =
+        document.getElementById("checkupButton");
+
+
+    // =========================
+    // CHECK EMPTY INFORMATION
+    // =========================
+
+    if (
+        height === "" &&
+        weight === "" &&
+        bp === "" &&
+        sugar === "" &&
+        symptoms === ""
+    ) {
+
+        result.style.display = "block";
+
+        result.textContent =
+            "Please enter at least some health information.";
+
+        return;
+
+    }
+
+
+    // =========================
+    // PREPARE MESSAGE
+    // =========================
+
+    const message = `
+NORMAL HEALTH CHECKUP
+
+Height: ${height || "Not provided"} cm
+
+Weight: ${weight || "Not provided"} kg
+
+Blood Pressure: ${bp || "Not provided"}
+
+Blood Sugar: ${sugar || "Not provided"}
+
+Symptoms / Concerns:
+${symptoms || "None provided"}
+
+Please analyse this information and provide an educational health summary.
+`;
+
+
+    // =========================
+    // SHOW LOADING
+    // =========================
+
+    result.style.display = "block";
+
+    result.textContent =
+        "🩺 MEDI AI is analysing your information...";
+
+    button.disabled = true;
+
+    button.textContent =
+        "⏳ Analysing...";
+
+
+    // =========================
+    // SEND TO MEDI AI SERVER
+    // =========================
+
+    try {
+
+        const response =
+            await fetch(
+                "/checkup",
+                {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type":
+                            "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        message: message
+                    })
+                }
+            );
+
+
+        // =========================
+        // READ RESPONSE
+        // =========================
+
+        const data =
+            await response.json();
+
+
+        // =========================
+        // SERVER ERROR
+        // =========================
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.reply ||
+                "Server error"
+            );
+
+        }
+
+
+        // =========================
+        // DISPLAY AI RESPONSE
+        // =========================
+
+        result.textContent =
+            data.reply ||
+            "No response received.";
+
+    }
+
+    catch (error) {
+
+        console.error(
+            "CHECKUP ERROR:",
+            error
+        );
+
+        result.textContent =
+            "❌ Unable to connect to MEDI AI.\n\n" +
+            "Please make sure the MEDI AI server is running.";
+
+    }
+
+    finally {
+
+        button.disabled = false;
+
+        button.textContent =
+            "🩺 Generate Health Summary";
+
+    }
+
+}
+
+</script>
+
+</body>
+
+</html>

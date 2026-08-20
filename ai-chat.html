@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>MEDI AI | AI Assistant</title>
+
+<link rel="stylesheet" href="style.css">
+
+<style>
+
+.chat-box {
+    height: 450px;
+    overflow-y: auto;
+    background: #0a0a0a;
+    border: 1px solid #00d4ff;
+    border-radius: 25px;
+    padding: 20px;
+    box-shadow: 0 0 25px rgba(0,212,255,0.3);
+    margin-top: 20px;
+}
+
+.message {
+    max-width: 80%;
+    padding: 15px;
+    margin-bottom: 20px;
+    border-radius: 20px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+}
+
+.user {
+    background: #1a1a1a;
+    margin-left: auto;
+    color: white;
+}
+
+.ai {
+    background: #002b36;
+    color: #00d4ff;
+}
+
+.chat-input {
+    display: flex;
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.chat-input input {
+    flex: 1;
+}
+
+.status {
+    margin-top: 10px;
+    text-align: center;
+    color: #aaa;
+    font-size: 14px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<nav>
+
+<div class="logo">
+    🩺 MEDI AI
+</div>
+
+<ul>
+
+    <li>
+        <a href="dashboard.html">
+            Dashboard
+        </a>
+    </li>
+
+    <li>
+        <a href="normal-checkup.html">
+            Checkup
+        </a>
+    </li>
+
+    <li>
+        <a href="normal-issue.html">
+            Medical Issue
+        </a>
+    </li>
+
+    <li>
+        <a href="serious-issue.html">
+            Emergency
+        </a>
+    </li>
+
+    <li>
+        <a href="about.html">
+            About
+        </a>
+    </li>
+
+</ul>
+
+</nav>
+
+<div class="container">
+
+<div class="card">
+
+    <h1 style="text-align:center;">
+        🤖 MEDI AI Assistant
+    </h1>
+
+    <p style="text-align:center; margin-top:10px;">
+        Ask MEDI AI your health-related questions.
+    </p>
+
+    <div
+        class="chat-box"
+        id="chatBox"
+    >
+
+        <div class="message ai">
+
+            👋 Hello! I am MEDI AI.
+
+            I can help explain:
+            • Diseases
+            • Medicines
+            • Medical reports
+            • Symptoms
+            • Blood tests
+            • Healthy lifestyle
+            • General health questions
+
+            I provide educational information and do not replace a qualified doctor.
+
+            🚨 If you have a medical emergency, seek immediate professional medical care.
+
+        </div>
+
+    </div>
+
+    <div class="chat-input">
+
+        <input
+            type="text"
+            id="userInput"
+            placeholder="Type your health question..."
+            autocomplete="off"
+        >
+
+        <button
+            class="btn"
+            id="sendButton"
+            onclick="sendMessage()"
+        >
+            Send
+        </button>
+
+    </div>
+
+    <div
+        class="status"
+        id="status"
+    ></div>
+
+</div>
+
+</div>
+
+<footer>
+
+© 2026 MEDI AI |
+Founder: <b>Arush Kashyap</b>
+
+</footer>
+
+<script>
+
+async function sendMessage() {
+
+    const input =
+        document.getElementById("userInput");
+
+    const chat =
+        document.getElementById("chatBox");
+
+    const button =
+        document.getElementById("sendButton");
+
+    const status =
+        document.getElementById("status");
+
+    const text =
+        input.value.trim();
+
+    // =========================
+    // CHECK EMPTY MESSAGE
+    // =========================
+
+    if (text === "") {
+        return;
+    }
+
+    // =========================
+    // SHOW USER MESSAGE
+    // =========================
+
+    const userMessage =
+        document.createElement("div");
+
+    userMessage.className =
+        "message user";
+
+    userMessage.textContent =
+        text;
+
+    chat.appendChild(userMessage);
+
+    input.value = "";
+
+    chat.scrollTop =
+        chat.scrollHeight;
+
+    // =========================
+    // LOADING
+    // =========================
+
+    button.disabled = true;
+
+    button.textContent =
+        "Thinking...";
+
+    status.textContent =
+        "🤖 MEDI AI is thinking...";
+
+    // =========================
+    // SEND TO BACKEND
+    // =========================
+
+    try {
+
+        /*
+         * IMPORTANT:
+         *
+         * Do NOT use:
+         * http://localhost:3000/chat
+         *
+         * We use /chat so the same code
+         * works locally AND on Render.
+         */
+
+        const response =
+            await fetch(
+                "/chat",
+                {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type":
+                            "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        message: text
+                    })
+                }
+            );
+
+        // =========================
+        // READ RESPONSE
+        // =========================
+
+        const data =
+            await response.json();
+
+        // =========================
+        // SERVER ERROR
+        // =========================
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.reply ||
+                "MEDI AI server error"
+            );
+
+        }
+
+        // =========================
+        // AI MESSAGE
+        // =========================
+
+        const aiMessage =
+            document.createElement("div");
+
+        aiMessage.className =
+            "message ai";
+
+        aiMessage.textContent =
+            data.reply ||
+            "MEDI AI did not return a response.";
+
+        chat.appendChild(aiMessage);
+
+        chat.scrollTop =
+            chat.scrollHeight;
+
+        status.textContent =
+            "";
+
+    }
+
+    catch (error) {
+
+        console.error(
+            "MEDI AI CHAT ERROR:",
+            error
+        );
+
+        const errorMessage =
+            document.createElement("div");
+
+        errorMessage.className =
+            "message ai";
+
+        errorMessage.textContent =
+            "❌ MEDI AI could not connect to the server.\n\n" +
+            "Please check that the MEDI AI server is running.";
+
+        chat.appendChild(errorMessage);
+
+        chat.scrollTop =
+            chat.scrollHeight;
+
+        status.textContent =
+            "Connection error.";
+
+    }
+
+    finally {
+
+        button.disabled = false;
+
+        button.textContent =
+            "Send";
+
+        input.focus();
+
+    }
+
+}
+
+// =========================
+// ENTER KEY
+// =========================
+
+document
+    .getElementById("userInput")
+    .addEventListener(
+        "keydown",
+        function(event) {
+
+            if (event.key === "Enter") {
+
+                event.preventDefault();
+
+                sendMessage();
+
+            }
+
+        }
+    );
+
+</script>
+
+</body>
+
+</html>

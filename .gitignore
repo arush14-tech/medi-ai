@@ -1,0 +1,9 @@
+.env
+SECRET.txt
+node_modules/
+*.exe
+*.msi
+*.docx
+*.py
+*.txt
+*.lnk

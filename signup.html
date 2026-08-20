@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>MEDI AI | Get Started</title>
+
+<link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+<nav>
+
+    <div class="logo">
+        🧠⚕️ MEDI AI
+    </div>
+
+    <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="login.html">Login</a></li>
+        <li><a href="about.html">About</a></li>
+    </ul>
+
+</nav>
+
+
+<div class="container">
+
+    <div class="card" style="max-width:650px;margin:40px auto;">
+
+        <h1>👋 Welcome to MEDI AI</h1>
+
+        <p style="margin-bottom:25px;">
+            Tell us a little about yourself to personalize your
+            healthcare experience.
+        </p>
+
+
+        <!-- NAME -->
+
+        <input
+            type="text"
+            id="fullname"
+            placeholder="Your Name"
+        >
+
+
+        <!-- AGE -->
+
+        <input
+            type="number"
+            id="age"
+            placeholder="Your Age"
+            min="1"
+            max="120"
+        >
+
+
+        <!-- GENDER -->
+
+        <select id="gender">
+
+            <option value="">
+                Select Gender
+            </option>
+
+            <option value="Male">
+                Male
+            </option>
+
+            <option value="Female">
+                Female
+            </option>
+
+            <option value="Other">
+                Other
+            </option>
+
+            <option value="Prefer not to say">
+                Prefer not to say
+            </option>
+
+        </select>
+
+
+        <br><br>
+
+
+        <!-- CONTINUE -->
+
+        <button
+            class="btn"
+            onclick="continueToDashboard()"
+            style="width:100%;"
+        >
+
+            Continue to MEDI AI →
+
+        </button>
+
+
+        <div
+            id="message"
+            style="
+                margin-top:20px;
+                text-align:center;
+                font-weight:bold;
+            "
+        >
+        </div>
+
+    </div>
+
+</div>
+
+
+<footer>
+
+    © 2026 MEDI AI |
+    Founder: <b>Arush Kashyap</b>
+
+</footer>
+
+
+<script>
+
+function continueToDashboard() {
+
+    const name =
+        document.getElementById("fullname").value.trim();
+
+    const age =
+        document.getElementById("age").value;
+
+    const gender =
+        document.getElementById("gender").value;
+
+    const message =
+        document.getElementById("message");
+
+
+    /* CHECK NAME */
+
+    if (name === "") {
+
+        message.style.color = "#ff7070";
+
+        message.innerHTML =
+            "Please enter your name.";
+
+        return;
+    }
+
+
+    /* CHECK AGE */
+
+    if (age === "" || age < 1 || age > 120) {
+
+        message.style.color = "#ff7070";
+
+        message.innerHTML =
+            "Please enter a valid age.";
+
+        return;
+    }
+
+
+    /* CHECK GENDER */
+
+    if (gender === "") {
+
+        message.style.color = "#ff7070";
+
+        message.innerHTML =
+            "Please select your gender.";
+
+        return;
+    }
+
+
+    /* SAVE BASIC PROFILE */
+
+    localStorage.setItem(
+        "mediName",
+        name
+    );
+
+    localStorage.setItem(
+        "mediAge",
+        age
+    );
+
+    localStorage.setItem(
+        "mediGender",
+        gender
+    );
+
+
+    /* SUCCESS */
+
+    message.style.color = "#00d4ff";
+
+    message.innerHTML =
+        "Profile created! Opening MEDI AI...";
+
+
+    setTimeout(function () {
+
+        window.location.href =
+            "dashboard.html";
+
+    }, 800);
+
+}
+
+</script>
+
+</body>
+
+</html>

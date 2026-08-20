@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>MEDI AI</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Segoe UI, sans-serif;
+}
+
+body{
+background:#050505;
+background-image:
+radial-gradient(circle at center,#002244,#050505);
+color:white;
+}
+
+header{
+padding:20px;
+border-bottom:1px solid #00bfff;
+text-align:center;
+}
+
+.logo{
+font-size:40px;
+color:#00bfff;
+font-weight:bold;
+}
+
+.container{
+width:90%;
+max-width:1000px;
+margin:auto;
+padding:20px;
+}
+
+.card{
+background:rgba(255,255,255,0.05);
+backdrop-filter:blur(10px);
+border:1px solid #00bfff;
+border-radius:15px;
+padding:20px;
+margin-top:20px;
+box-shadow:0 0 15px rgba(0,191,255,.3);
+}
+
+input,
+select,
+textarea{
+width:100%;
+padding:12px;
+margin-top:10px;
+background:#111;
+color:white;
+border:1px solid #00bfff;
+border-radius:8px;
+}
+
+textarea{
+height:120px;
+}
+
+button{
+background:#00bfff;
+color:black;
+border:none;
+padding:12px 20px;
+border-radius:8px;
+font-weight:bold;
+cursor:pointer;
+margin-top:10px;
+}
+
+button:hover{
+opacity:.9;
+}
+
+h2{
+color:#00bfff;
+margin-bottom:10px;
+}
+
+.result{
+margin-top:15px;
+padding:15px;
+background:#111;
+border-radius:10px;
+}
+
+.warning{
+background:#330000;
+color:#ffb3b3;
+padding:15px;
+border-radius:10px;
+margin-top:15px;
+}
+
+footer{
+margin-top:40px;
+padding:20px;
+text-align:center;
+border-top:1px solid #00bfff;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">🧠⚕️ MEDI AI</div>
+<p>AI Health Assistant</p>
+</header>
+
+<div class="container">
+
+<div class="card">
+<h2>User Registration</h2>
+
+<input id="name" placeholder="Full Name">
+
+<input id="age" type="number" placeholder="Age">
+
+<select id="gender">
+<option>Male</option>
+<option>Female</option>
+<option>Other</option>
+</select>
+
+<input id="email" type="email" placeholder="Email">
+
+<input id="password" type="password" placeholder="Password">
+
+<button onclick="registerUser()">Register</button>
+
+<div id="registerResult"></div>
+</div>
+
+<div class="card">
+
+<h2>Health Check Category</h2>
+
+<select id="category">
+<option>General Health</option>
+<option>Fever & Infection</option>
+<option>Heart Health</option>
+<option>Diabetes Assessment</option>
+<option>Respiratory Check</option>
+<option>Mental Wellness</option>
+<option>Women's Health</option>
+<option>Children's Health</option>
+<option>Senior Citizen Health</option>
+</select>
+
+</div>
+
+<div class="card">
+
+<h2>Describe Symptoms</h2>
+
+<textarea
+id="symptoms"
+placeholder="Type symptoms or use voice input">
+</textarea>
+
+<button onclick="startVoice()">
+🎤 Speak Symptoms
+</button>
+
+<button onclick="analyzeSymptoms()">
+Analyze
+</button>
+
+<div class="result" id="result">
+
+Your health assessment will appear here.
+
+</div>
+
+</div>
+
+<div class="warning">
+
+<strong>Medical Disclaimer:</strong>
+
+This application provides educational health information only.
+It is not a substitute for professional medical advice,
+diagnosis, or treatment.
+
+</div>
+
+</div>
+
+<footer>
+© 2026 MEDI AI
+</footer>
+
+<script>
+
+function registerUser(){
+
+const name =
+document.getElementById("name").value;
+
+const age =
+document.getElementById("age").value;
+
+const email =
+document.getElementById("email").value;
+
+if(name==="" || age==="" || email===""){
+
+document.getElementById(
+"registerResult"
+).innerHTML =
+"<p style='color:red'>Please complete all fields.</p>";
+
+return;
+
+}
+
+document.getElementById(
+"registerResult"
+).innerHTML =
+"<p style='color:lightgreen'>Registration successful.</p>";
+
+}
+
+const SpeechRecognition =
+window.SpeechRecognition ||
+window.webkitSpeechRecognition;
+
+if(SpeechRecognition){
+
+const recognition =
+new SpeechRecognition();
+
+recognition.lang = "en-US";
+
+recognition.onresult =
+function(event){
+
+document.getElementById(
+"symptoms"
+).value =
+event.results[0][0].transcript;
+
+};
+
+window.startVoice =
+function(){
+
+recognition.start();
+
+};
+
+}else{
+
+window.startVoice =
+function(){
+
+alert(
+"Voice recognition not supported in this browser."
+);
+
+};
+
+}
+
+function analyzeSymptoms(){
+
+let text =
+document.getElementById(
+"symptoms"
+).value.toLowerCase();
+
+let result = "";
+
+if(text.includes("fever")){
+
+result +=
+"• Fever detected. Stay hydrated and monitor temperature.<br><br>";
+
+}
+
+if(text.includes("cough")){
+
+result +=
+"• Cough reported. Note duration and severity.<br><br>";
+
+}
+
+if(text.includes("headache")){
+
+result +=
+"• Headache reported. Rest and hydration may help.<br><br>";
+
+}
+
+if(text.includes("chest pain")){
+
+result +=
+"⚠️ Chest pain can be serious. Seek urgent medical evaluation.<br><br>";
+
+}
+
+if(text.includes("breathing")){
+
+result +=
+"⚠️ Difficulty breathing requires prompt medical attention.<br><br>";
+
+}
+
+if(result===""){
+
+result =
+"Please provide more details such as symptoms, duration, severity, and any existing conditions.";
+
+}
+
+result +=
+"<hr><br><b>Reminder:</b> This is educational information only and not a medical diagnosis.";
+
+document.getElementById(
+"result"
+).innerHTML = result;
+
+}
+
+</script>
+
+</body>
+</html>
