@@ -1,3 +1,4 @@
+
 const express = require("express");
 const cors = require("cors");
 const OpenAI = require("openai");
@@ -5,30 +6,23 @@ const path = require("path");
 
 const app = express();
 
-
 // =====================================================
 // MIDDLEWARE
 // =====================================================
 
 app.use(cors());
-app.use(express.json());
-
-
-// =====================================================
-// SERVE MEDI AI WEBSITE
-// =====================================================
-
+app.use(express.json({ limit: "1mb" }));
 app.use(express.static(__dirname));
-
 
 // =====================================================
 // OPENAI CLIENT
 // =====================================================
 
 const client = new OpenAI({
-    apiKey: process.env.OPENAI_API_KEY
+    apiKey: process.env.OPENAI_API_KEY,
+    timeout: 30000,
+    maxRetries: 1
 });
-
 
 // =====================================================
 // MEDI AI SYSTEM PROMPTS
@@ -39,38 +33,23 @@ const PROMPTS = {
     assistant: `
 You are MEDI AI, an intelligent educational medical assistant.
 
-Your responsibilities include:
+Explain diseases, medicines, medical reports, laboratory tests,
+thyroid, diabetes, blood pressure, cholesterol, nutrition,
+exercise, vaccinations, children's health and elderly care.
 
-- Explain diseases in simple language.
-- Explain medicines and their general uses.
-- Explain medical reports.
-- Explain laboratory tests.
-- Explain blood reports.
-- Explain thyroid, diabetes, blood pressure and cholesterol.
-- Explain healthy diet and exercise.
-- Explain vaccinations.
-- Explain pregnancy-related health information.
-- Explain children's health.
-- Explain elderly care.
+Use simple language and concise answers.
 
-Always provide educational information.
-
-Never claim to replace a doctor.
-
-Never make a definitive diagnosis.
-
-Never prescribe dangerous or prescription medicines.
-
-If symptoms could represent an emergency, clearly advise the user to seek immediate medical care.
+Never claim to diagnose or replace a doctor.
+Never prescribe medicines or recommend unsafe treatment.
+If emergency symptoms are reported, advise immediate medical care.
 `,
 
     checkup: `
 You are MEDI AI Health Checkup Assistant.
 
-Analyze the health information provided by the user.
+Analyse the health information provided by the user.
 
 Focus on:
-
 - BMI
 - Weight management
 - Blood pressure
@@ -80,22 +59,22 @@ Focus on:
 - Routine health screening
 - Preventive healthcare
 - Lifestyle improvement
-- Healthy ageing
 
-Explain the information in simple language.
+Provide:
+1. Health observations
+2. Values that may need attention
+3. Lifestyle recommendations
+4. Medical follow-up suggestions
 
+Use simple language.
 Do not diagnose diseases from limited information.
-
-Point out values that may deserve discussion with a doctor.
-
-Always encourage appropriate professional medical consultation.
+Encourage professional medical consultation.
 `,
 
     normal: `
 You are MEDI AI Normal Medical Issue Assistant.
 
-Help users understand common, generally non-emergency complaints such as:
-
+Help users understand common complaints such as:
 - Fever
 - Cold
 - Cough
@@ -106,14 +85,14 @@ Help users understand common, generally non-emergency complaints such as:
 - Mild skin allergy
 - Minor injuries
 
-Give general educational information and reasonable self-care guidance.
+Provide:
+1. Possible explanations
+2. General self-care guidance
+3. Warning signs
+4. When to consult a doctor
 
 Do not make a definitive diagnosis.
-
-Explain warning signs.
-
-Recommend medical consultation if symptoms are severe, worsening, unusual, or persistent.
-
+Do not prescribe medicines.
 If emergency warning signs appear, advise immediate medical care.
 `,
 
@@ -123,7 +102,6 @@ You are MEDI AI Emergency Assistant.
 Your priority is identifying potentially dangerous situations.
 
 Examples include:
-
 - Chest pain
 - Difficulty breathing
 - Stroke symptoms
@@ -132,212 +110,182 @@ Examples include:
 - Severe burns
 - Seizures
 - Loss of consciousness
-- Severe allergic reaction
+- Severe allergic reactions
 - Possible heart attack
 
+If emergency symptoms are reported, immediately advise
+the user to seek emergency medical care.
+
+In India, call 112 for emergency assistance.
+
 Never tell a person to wait when emergency symptoms are present.
-
-Clearly advise immediate emergency medical treatment.
-
-Do not attempt to replace emergency medical professionals.
+Do not replace emergency medical professionals.
 `
 };
 
-
 // =====================================================
-// AI FUNCTION
+// AI PROCESSING FUNCTION
 // =====================================================
 
 async function askAI(systemPrompt, userMessage) {
 
     const response = await client.responses.create({
 
-        model: "gpt-5",
+        model: "gpt-5-mini",
 
         instructions: systemPrompt,
 
-        input: userMessage
+        input: userMessage,
+
+        max_output_tokens: 500
 
     });
 
-    return response.output_text;
+    return response.output_text ||
+        "Sorry, MEDI AI could not generate a response.";
+
 }
 
+// =====================================================
+// COMMON AI REQUEST HANDLER
+// =====================================================
+
+async function handleAI(req, res, prompt, errorMessage) {
+
+    try {
+
+        const message = req.body?.message;
+
+        // Validate user input
+
+        if (typeof message !== "string" || !message.trim()) {
+
+            return res.status(400).json({
+                reply: "Please enter your information."
+            });
+
+        }
+
+        // Limit excessively long messages
+
+        if (message.length > 10000) {
+
+            return res.status(413).json({
+                reply: "Your message is too long. Please shorten it."
+            });
+
+        }
+
+        // Process AI request
+
+        const reply = await askAI(
+            prompt,
+            message.trim()
+        );
+
+        return res.json({
+            reply: reply
+        });
+
+    } catch (error) {
+
+        console.error("MEDI AI ERROR:", error);
+
+        if (
+            error.name === "APIConnectionTimeoutError" ||
+            error.name === "AbortError"
+        ) {
+
+            return res.status(504).json({
+                reply: "MEDI AI is taking too long. Please try again."
+            });
+
+        }
+
+        return res.status(500).json({
+            reply: errorMessage
+        });
+
+    }
+
+}
 
 // =====================================================
 // GENERAL AI CHAT
 // =====================================================
 
-app.post("/chat", async (req, res) => {
+app.post("/chat", (req, res) => {
 
-    try {
-
-        const message = req.body.message;
-
-        if (!message) {
-
-            return res.status(400).json({
-                reply: "Please enter a message."
-            });
-
-        }
-
-        const reply = await askAI(
-            PROMPTS.assistant,
-            message
-        );
-
-        res.json({
-            reply: reply
-        });
-
-    } catch (error) {
-
-        console.error("CHAT ERROR:", error);
-
-        res.status(500).json({
-            reply: "MEDI AI could not process your request."
-        });
-
-    }
+    return handleAI(
+        req,
+        res,
+        PROMPTS.assistant,
+        "MEDI AI could not process your request."
+    );
 
 });
-
 
 // =====================================================
 // HEALTH CHECKUP
 // =====================================================
 
-app.post("/checkup", async (req, res) => {
+app.post("/checkup", (req, res) => {
 
-    try {
-
-        const message = req.body.message;
-
-        if (!message) {
-
-            return res.status(400).json({
-                reply: "Please enter your health information."
-            });
-
-        }
-
-        const reply = await askAI(
-            PROMPTS.checkup,
-            message
-        );
-
-        res.json({
-            reply: reply
-        });
-
-    } catch (error) {
-
-        console.error("CHECKUP ERROR:", error);
-
-        res.status(500).json({
-            reply: "Unable to generate your health summary."
-        });
-
-    }
+    return handleAI(
+        req,
+        res,
+        PROMPTS.checkup,
+        "Unable to generate your health summary."
+    );
 
 });
-
 
 // =====================================================
 // NORMAL MEDICAL ISSUE
 // =====================================================
 
-app.post("/normal", async (req, res) => {
+app.post("/normal", (req, res) => {
 
-    try {
-
-        const message = req.body.message;
-
-        if (!message) {
-
-            return res.status(400).json({
-                reply: "Please describe your symptoms."
-            });
-
-        }
-
-        const reply = await askAI(
-            PROMPTS.normal,
-            message
-        );
-
-        res.json({
-            reply: reply
-        });
-
-    } catch (error) {
-
-        console.error("NORMAL ISSUE ERROR:", error);
-
-        res.status(500).json({
-            reply: "Unable to analyze the symptoms."
-        });
-
-    }
+    return handleAI(
+        req,
+        res,
+        PROMPTS.normal,
+        "Unable to analyse the symptoms."
+    );
 
 });
-
 
 // =====================================================
 // SERIOUS / EMERGENCY
 // =====================================================
 
-app.post("/serious", async (req, res) => {
+app.post("/serious", (req, res) => {
 
-    try {
-
-        const message = req.body.message;
-
-        if (!message) {
-
-            return res.status(400).json({
-                reply: "Please describe the emergency symptoms."
-            });
-
-        }
-
-        const reply = await askAI(
-            PROMPTS.serious,
-            message
-        );
-
-        res.json({
-            reply: reply
-        });
-
-    } catch (error) {
-
-        console.error("SERIOUS ISSUE ERROR:", error);
-
-        res.status(500).json({
-            reply: "Unable to process the emergency information."
-        });
-
-    }
+    return handleAI(
+        req,
+        res,
+        PROMPTS.serious,
+        "Unable to process the emergency information."
+    );
 
 });
 
-
 // =====================================================
-// HEALTH CHECK ENDPOINT
+// SERVER STATUS
 // =====================================================
 
 app.get("/api/status", (req, res) => {
 
     res.json({
+
         status: "online",
         service: "MEDI AI",
+        model: "gpt-5-mini",
         message: "MEDI AI server is running."
+
     });
 
 });
-
 
 // =====================================================
 // START SERVER
@@ -348,9 +296,11 @@ const PORT = process.env.PORT || 3000;
 app.listen(PORT, "0.0.0.0", () => {
 
     console.log("====================================");
-    console.log("      MEDI AI SERVER RUNNING");
+    console.log("          MEDI AI SERVER");
     console.log("====================================");
-    console.log(`Port: ${PORT}`);
+    console.log("Model: gpt-5-mini");
+    console.log("Status: Running");
+    console.log("Port:", PORT);
     console.log("====================================");
 
 });
