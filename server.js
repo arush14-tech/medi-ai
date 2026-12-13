@@ -2,7 +2,6 @@
 const express = require("express");
 const cors = require("cors");
 const OpenAI = require("openai");
-const path = require("path");
 
 const app = express();
 
@@ -20,9 +19,15 @@ app.use(express.static(__dirname));
 
 const client = new OpenAI({
     apiKey: process.env.OPENAI_API_KEY,
-    timeout: 30000,
+    timeout: 45000,
     maxRetries: 1
 });
+
+// =====================================================
+// AI MODEL
+// =====================================================
+
+const AI_MODEL = "gpt-6-luna";
 
 // =====================================================
 // MEDI AI SYSTEM PROMPTS
@@ -31,7 +36,7 @@ const client = new OpenAI({
 const PROMPTS = {
 
     assistant: `
-You are MEDI AI, an intelligent educational medical assistant.
+You are MEDI AI, an educational healthcare assistant.
 
 Explain diseases, medicines, medical reports, laboratory tests,
 thyroid, diabetes, blood pressure, cholesterol, nutrition,
@@ -41,13 +46,13 @@ Use simple language and concise answers.
 
 Never claim to diagnose or replace a doctor.
 Never prescribe medicines or recommend unsafe treatment.
-If emergency symptoms are reported, advise immediate medical care.
+For emergency symptoms, advise immediate medical care.
 `,
 
     checkup: `
 You are MEDI AI Health Checkup Assistant.
 
-Analyse the health information provided by the user.
+Review the health information provided by the user.
 
 Focus on:
 - BMI
@@ -131,7 +136,11 @@ async function askAI(systemPrompt, userMessage) {
 
     const response = await client.responses.create({
 
-        model: "gpt-5-mini",
+        model: AI_MODEL,
+
+        reasoning: {
+            effort: "none"
+        },
 
         instructions: systemPrompt,
 
@@ -142,12 +151,12 @@ async function askAI(systemPrompt, userMessage) {
     });
 
     return response.output_text ||
-        "Sorry, MEDI AI could not generate a response.";
+        "MEDI AI could not generate a response. Please try again.";
 
 }
 
 // =====================================================
-// COMMON AI REQUEST HANDLER
+// COMMON REQUEST HANDLER
 // =====================================================
 
 async function handleAI(req, res, prompt, errorMessage) {
@@ -156,17 +165,16 @@ async function handleAI(req, res, prompt, errorMessage) {
 
         const message = req.body?.message;
 
-        // Validate user input
-
-        if (typeof message !== "string" || !message.trim()) {
+        if (
+            typeof message !== "string" ||
+            !message.trim()
+        ) {
 
             return res.status(400).json({
                 reply: "Please enter your information."
             });
 
         }
-
-        // Limit excessively long messages
 
         if (message.length > 10000) {
 
@@ -175,8 +183,6 @@ async function handleAI(req, res, prompt, errorMessage) {
             });
 
         }
-
-        // Process AI request
 
         const reply = await askAI(
             prompt,
@@ -189,7 +195,11 @@ async function handleAI(req, res, prompt, errorMessage) {
 
     } catch (error) {
 
-        console.error("MEDI AI ERROR:", error);
+        console.error("MEDI AI ERROR:", {
+            message: error.message,
+            status: error.status,
+            code: error.code
+        });
 
         if (
             error.name === "APIConnectionTimeoutError" ||
@@ -280,7 +290,7 @@ app.get("/api/status", (req, res) => {
 
         status: "online",
         service: "MEDI AI",
-        model: "gpt-5-mini",
+        model: AI_MODEL,
         message: "MEDI AI server is running."
 
     });
@@ -298,7 +308,7 @@ app.listen(PORT, "0.0.0.0", () => {
     console.log("====================================");
     console.log("          MEDI AI SERVER");
     console.log("====================================");
-    console.log("Model: gpt-5-mini");
+    console.log("Model:", AI_MODEL);
     console.log("Status: Running");
     console.log("Port:", PORT);
     console.log("====================================");
